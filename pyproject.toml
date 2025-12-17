@@ -4,4 +4,14 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "dash>=3.3.0",
+    "dash-cytoscape>=1.0.2",
+    "ipykernel>=7.1.0",
+    "ipython>=9.8.0",
+    "nbformat>=4.2.0",
+    "networkx>=3.6.1",
+    "numpy>=2.3.5",
+    "pip>=25.3",
+    "plotly>=6.5.0",
+]
