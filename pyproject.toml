@@ -7,7 +7,7 @@ requires-python = ">=3.13"
 dependencies = [
     "dash>=3.3.0",
     "dash-cytoscape>=1.0.2",
-    "ipykernel>=7.1.0",
+    "dash-tools>=1.12.0",
     "ipython>=9.8.0",
     "nbformat>=4.2.0",
     "networkx>=3.6.1",

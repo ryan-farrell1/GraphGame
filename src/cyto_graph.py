@@ -1,6 +1,6 @@
 import networkx as nx
 from typing import List, Dict
-from graph_data import calculate_edge_influence
+from src.graph_data import calculate_edge_influence
 
 DEFAULT_NODE_COLORS = {
     "base": "#54515c",
