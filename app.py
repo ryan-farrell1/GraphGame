@@ -3,7 +3,7 @@ from dash import Dash, html, dcc, Output, Input, State, no_update
 import dash_cytoscape as cyto
 import networkx as nx
 
-from src.graph_data import (
+from graph_data import (
     normalize_positions, 
     assign_node_owners, 
     assign_node_positions,
@@ -14,7 +14,7 @@ from src.graph_data import (
     update_nodes_from_cytoscape,
     node_positions_assigned
 )
-from src.cyto_graph import nx_to_cytoscape_elements, base_stylesheet
+from cyto_graph import nx_to_cytoscape_elements, base_stylesheet
 
 game_intro = """
 Hello! Welcome to Graph Game. This is a simple game I've been thinking about. See if you can beat the computer. Good Luck.
