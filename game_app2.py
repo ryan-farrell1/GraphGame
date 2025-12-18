@@ -1,5 +1,5 @@
 import dash
-from dash import Dash, html, dcc, Output, Input, State
+from dash import Dash, html, dcc, Output, Input, State, no_update
 import dash_cytoscape as cyto
 import networkx as nx
 
@@ -8,9 +8,24 @@ from graph_data import (
     assign_node_owners, 
     assign_node_positions,
     assign_computer_points,
-    compute_edge_winners
+    compute_edge_winners,
+    nodes_pos_dict_from_graph,
+    nodes_pos_from_cytoscape,
+    update_nodes_from_cytoscape,
+    node_positions_assigned
 )
 from cyto_graph import nx_to_cytoscape_elements, base_stylesheet
+
+game_intro = """
+Hello! Welcome to Graph Game. This is a simple game I've been thinking about. See if you can beat the computer. Good Luck.
+"""
+
+game_rules = """
+Game Rules: A graph is randomly generated and its nodes are split between you (red) and the computer (blue). Each player
+gets 6 points to distribute amongst their nodes as they like. The goal of the game is to use your points to influence and
+win edges. A node's 'influence' on an edge is defined to be '# points on node' / 'degree of the node' (degree is the number
+of edges connected to the node). Whichever player has a higher influence over an edge wins it. Whoever wins the most edges wins.
+"""
 
 app = Dash(__name__)
 
@@ -42,6 +57,10 @@ app.layout = html.Div(
     },
     children=[
         html.H1("Graph Game", style={"marginBottom": "20px"}),
+
+        html.P(game_intro, style={"fontSize": "14px", "width": "80vw","maxWidth": "800px", "textAlign": "justify", "marginBottom": "20px"}),
+
+        html.P(game_rules, style={"fontSize": "14px", "width": "80vw","maxWidth": "800px", "textAlign": "justify", "marginBottom": "20px"}),
 
         html.Div(
             style={
@@ -75,9 +94,9 @@ app.layout = html.Div(
             html.Div(
                 id="remaining-points-display",
                 style={
-                    "fontSize": "20px",
+                    "fontSize": "16px",
                     "fontWeight": "bold",
-                    "marginBottom": "10px",
+                    "marginTop": "10px",
                 },
             ),
             dcc.RadioItems(
@@ -88,8 +107,13 @@ app.layout = html.Div(
                 ],
                 value="add",
                 inline=True,
-                style={"marginBottom": "10px"},
-            )
+                style={"marginTop": "10px", "fontSize": "16px"},
+            ),
+            html.Button(
+                "Re-Center Graph",
+                id="recenter-button",
+                style={"marginTop": "10px", "fontSize": "16px"},
+            ),
 
         ]),
 
@@ -109,6 +133,8 @@ app.layout = html.Div(
                 stylesheet=base_stylesheet(),
                 layout={"name": "preset"},
                 style={"width": "100%", "height": "100%"},
+                userZoomingEnabled=False,
+                userPanningEnabled=False
             )
         ]),
     ]
@@ -127,15 +153,13 @@ app.layout = html.Div(
     Input("reset_game_button", "n_clicks"),
     Input("submit_button", "n_clicks"),
     Input("cyto-graph", "mouseoverEdgeData"),
+    Input('recenter-button', 'n_clicks')
 ) # TODO - Add button to re-normalize graph positioning on screen
-def update_graph(tap, current_elements, mode, reset_graph, reset_pos, reset_game, submit, hover_edge):
+def update_graph(tap, current_elements, mode, reset_graph, reset_pos, reset_game, submit, hover_edge, recenter):
     global G, remaining_points, result_text, game_over
 
     if current_elements: # Updating node positions from user movements
-        for el in current_elements:
-            if "source" not in el["data"]:
-                v = int(el["data"]["id"])
-                G.nodes[v]["pos"] = (el["position"]["x"] / 600, el["position"]["y"] / 600)
+        update_nodes_from_cytoscape(G, current_elements)
 
     stylesheet = base_stylesheet()
     show_computer_points = False
@@ -146,7 +170,7 @@ def update_graph(tap, current_elements, mode, reset_graph, reset_pos, reset_game
         points_text = f"Remaining points: {remaining_points}"
         return nx_to_cytoscape_elements(G, show_computer_points), stylesheet, points_text, result_text
 
-    trigger_full = trigger = ctx.triggered[0]["prop_id"]
+    trigger_full = ctx.triggered[0]["prop_id"]
     trigger = trigger_full.split(".")[0]
     show_computer_points = trigger == "submit_button"
 
@@ -239,6 +263,15 @@ def update_graph(tap, current_elements, mode, reset_graph, reset_pos, reset_game
             result_text = f"Computer wins! ({computer_edges}–{user_edges})"
         else:
             result_text = f"It's a tie! ({user_edges}–{computer_edges})"
+
+    # --------------------
+    # RECENTER GRAPH
+    # --------------------
+    elif trigger == "recenter-button":
+        update_nodes_from_cytoscape(G, current_elements)
+        curr_pos = nodes_pos_from_cytoscape(G, current_elements)
+        norm_pos = normalize_positions(curr_pos)
+        assign_node_positions(G, norm_pos)
 
     # --------------------
     # ALWAYS RETURN

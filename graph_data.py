@@ -15,6 +15,32 @@ DEFAULT_EDGE_COLORS = {
     "base": "rgb(84, 81, 92)",
 }
 
+def nodes_pos_dict_from_graph(G:nx.Graph) -> dict:
+    curr_pos = {}
+
+    # if any(not hasattr(G.nodes[v], "pos") for v in G.nodes()):
+    #     raise ValueError("Cannot get graph position when node positions are unassigned.")
+    
+    curr_pos = {v: G.nodes[v]["pos"] for v in G.nodes()}
+
+    return curr_pos
+
+def nodes_pos_from_cytoscape(G:nx.Graph, current_elements) -> dict:
+    curr_pos = {}
+    for el in current_elements:
+        if "source" not in el["data"]:
+            v = int(el["data"]["id"])
+            curr_pos[v] = (el["position"]["x"] / 600, el["position"]["y"] / 600)
+            # G.nodes[v]["pos"] = (el["position"]["x"] / 600, el["position"]["y"] / 600)
+    
+    return curr_pos
+
+def update_nodes_from_cytoscape(G:nx.Graph, current_elements):
+     for el in current_elements:
+        if "source" not in el["data"]:
+            v = int(el["data"]["id"])
+            G.nodes[v]["pos"] = (el["position"]["x"] / 600, el["position"]["y"] / 600)
+
 
 def normalize_positions(orig_pos: dict) -> dict:
     x, y = zip(*orig_pos.values())

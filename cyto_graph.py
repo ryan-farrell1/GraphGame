@@ -47,7 +47,7 @@ def nx_to_cytoscape_elements(
         label = ""
         if hover_edge_id == f"{u}-{v}":
             user_inf, comp_inf = calculate_edge_influence(G, u, v)
-            label = f"({user_inf:.2f}, {comp_inf:.2f})"
+            label = f"({user_inf:.2f}r, {comp_inf:.2f}b)"
         edge = {
             "data": {
                 "id": f"{u}-{v}",
